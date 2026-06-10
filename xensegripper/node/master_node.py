@@ -11,9 +11,21 @@ from typing import Sequence
 
 import xensesdk.ezros as ezros
 from xensesdk.ezros.ip_tool import is_lan_connected, get_mac_address, get_net_infos
-from xensesdk.xenseInterface.scanXenseDevice import scan_xense_devices
+from xensesdk import Sensor
 from xensegripper._version import __version__ as bundled_xensegripper_version
 from xensegripper.node.node_utils import init_logger, launch_subprocess
+
+
+def scan_xense_devices():
+    """SDK2 replacement for the removed ``xensesdk.xenseInterface.scanXenseDevice``.
+
+    xensesdk 2.x only exposes sensor-serial scanning (``Sensor.scanSerialNumber``);
+    it no longer enumerates ego/wrist cameras, so the camera dict comes back empty.
+    The ``(sensors, _, cameras)`` shape is kept so existing call sites still unpack.
+    """
+    sns = Sensor.scanSerialNumber() or []
+    sensors = {sn: sn for sn in sns}
+    return sensors, {}, {}
 
 
 class MasterNode:

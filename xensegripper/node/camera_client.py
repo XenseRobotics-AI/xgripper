@@ -6,7 +6,26 @@ import numpy as np
 
 import xensesdk.ezros as ezros
 from collections import deque
-from xensesdk.utils.math_utils import Filter
+
+
+class Filter:
+    """Minimal EMA — replaces the removed ``xensesdk.utils.math_utils.Filter``.
+
+    ``Filter(init, alpha).update(x)`` advances an exponential moving average and
+    ``.data`` returns the current value (used here to smooth measured FPS).
+    """
+
+    def __init__(self, init_value: float = 0.0, alpha: float = 0.2):
+        self._alpha = float(alpha)
+        self._data = float(init_value)
+
+    def update(self, value: float) -> float:
+        self._data = self._alpha * float(value) + (1.0 - self._alpha) * self._data
+        return self._data
+
+    @property
+    def data(self) -> float:
+        return self._data
 
 
 class CameraNode(ezros.Node):

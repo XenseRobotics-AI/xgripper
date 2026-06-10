@@ -6,7 +6,7 @@ from pathlib import Path
 import time
 from threading import Event, Thread, Lock
 
-from xensesdk.xenseInterface.XenseSensor import Sensor
+from xensesdk import Sensor
 import xensesdk.ezros as ezros
 
 
