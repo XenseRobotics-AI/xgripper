@@ -20,7 +20,7 @@ Visualization module for XGripper using Rerun.
 Provides real-time visualization of:
 - Camera images (wrist camera)
 - Gripper state (position, velocity)
-- Vive Tracker poses and trajectories
+- Tracker poses and trajectories
 """
 
 import os
@@ -45,7 +45,7 @@ except ImportError:
 # Entity path prefixes
 CAMERA_PREFIX = "camera"
 GRIPPER_PREFIX = "gripper"
-TRACKER_PREFIX = "vive_tracker"
+TRACKER_PREFIX = "tracker"
 
 
 def check_rerun_available() -> bool:
@@ -262,7 +262,7 @@ def log_coordinate_axes(
     )
 
 
-def log_vive_pose(
+def log_tracker_pose(
     device_name: str,
     position: list[float] | np.ndarray,
     rotation: list[float] | np.ndarray,
@@ -271,7 +271,7 @@ def log_vive_pose(
     entity_path: str | None = None,
 ) -> None:
     """
-    Log Vive Tracker pose to Rerun.
+    Log a 6-DoF tracker pose to Rerun.
 
     Logs:
     - 3D transform (position + rotation as quaternion)
@@ -281,7 +281,7 @@ def log_vive_pose(
     - Individual position/rotation components as scalars
 
     Args:
-        device_name: Name of the Vive device (e.g., "T20", "HMD").
+        device_name: Name of the tracker device.
         position: Position [x, y, z] in meters.
         rotation: Quaternion [qw, qx, qy, qz] (w, x, y, z order).
         timestamp: Optional timestamp for the pose.
@@ -503,7 +503,7 @@ class XGripperVisualizer:
             velocity=data.get("gripper_velocity"),
         )
 
-        # Log Vive tracker poses
+        # Log tracker poses
         ee_pose = data.get("ee_pose")
         if ee_pose and isinstance(ee_pose, dict):
             for device_name, pose_data in ee_pose.items():
@@ -525,7 +525,7 @@ class XGripperVisualizer:
                         self._log_lighthouse(device_name, position, rotation)
                     else:
                         # Log tracker with full pose and trajectory
-                        log_vive_pose(
+                        log_tracker_pose(
                             device_name=device_name,
                             position=position,
                             rotation=rotation,
@@ -620,7 +620,7 @@ class XGripperVisualizer:
         add_to_trajectory: bool = True,
     ) -> None:
         """
-        Log a Vive tracker pose.
+        Log a tracker pose.
 
         Args:
             device_name: Name of the tracker device.
@@ -632,7 +632,7 @@ class XGripperVisualizer:
             logger.warn("Visualizer not initialized. Call init() first.")
             return
 
-        log_vive_pose(device_name=device_name, position=position, rotation=rotation)
+        log_tracker_pose(device_name=device_name, position=position, rotation=rotation)
 
         if add_to_trajectory:
             self.trajectory_viz.add_point(device_name, position)
@@ -646,7 +646,7 @@ def log_xgripper_data(
     wrist_img: np.ndarray | None = None,
     gripper_position: float | None = None,
     gripper_velocity: float | None = None,
-    vive_poses: dict[str, Any] | None = None,
+    tracker_poses: dict[str, Any] | None = None,
 ) -> None:
     """
     Convenience function to log all XGripper data in one call.
@@ -658,7 +658,7 @@ def log_xgripper_data(
         wrist_img: Camera image (HWC format).
         gripper_position: Gripper position value.
         gripper_velocity: Gripper velocity value.
-        vive_poses: Dictionary of device_name -> PoseData or pose dict.
+        tracker_poses: Dictionary of device_name -> PoseData or pose dict.
     """
     if not check_rerun_available():
         return
@@ -673,9 +673,9 @@ def log_xgripper_data(
         velocity=gripper_velocity,
     )
 
-    # Log Vive poses
-    if vive_poses:
-        for device_name, pose_data in vive_poses.items():
+    # Log tracker poses
+    if tracker_poses:
+        for device_name, pose_data in tracker_poses.items():
             if pose_data is None or device_name.startswith("LH"):
                 continue
 
@@ -687,6 +687,6 @@ def log_xgripper_data(
                 rotation = pose_data.get("rotation")
 
             if position is not None and rotation is not None:
-                log_vive_pose(
+                log_tracker_pose(
                     device_name=device_name, position=position, rotation=rotation
                 )

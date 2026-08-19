@@ -19,7 +19,7 @@ from .visualization import (  # noqa: F401
     init_rerun,
     log_camera_image,
     log_gripper_state,
-    log_vive_pose,
+    log_tracker_pose,
     log_xgripper_data,
     TrajectoryVisualizer,
     XGripperVisualizer,
