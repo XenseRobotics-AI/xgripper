@@ -1,5 +1,5 @@
-from xensegripper.node import MasterNode, XenseSensorNode, XenseGripperNode
-from xensegripper.node.camera_server import CameraServer
+from xgripper.node import MasterNode, XenseSensorNode, XenseGripperNode
+from xgripper.node.camera_server import CameraServer
 from xensesdk.ezros import call_service, ip_tool
 import argparse
 

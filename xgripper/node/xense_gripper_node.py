@@ -3,7 +3,7 @@ import logging
 
 import xensesdk.ezros as ezros
 from xensesdk.ezros.ip_tool import get_mac_address
-from xensegripper import XenseGripper
+from xgripper import XenseGripper
 
 class XenseGripperNode:
 

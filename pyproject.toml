@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools", "wheel", "cmake", "ninja"]
+requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -35,7 +35,7 @@ dependencies = [
   "opencv-python",
   "pyserial",
   "scipy",
-  "xensesdk>=1.6.3",
+  "xensesdk>=2.1.2",
   "draccus",
   "pygame",
   "rerun-sdk",
@@ -43,23 +43,13 @@ dependencies = [
 ]
 
 [project.scripts]
-xensegripper = "xensegripper.__main__:main"
+xgripper = "xgripper.__main__:main"
 
 [tool.setuptools]
 include-package-data = true # include non .py files
 
 [tool.setuptools.packages.find]
 where = ["."]
-
-[tool.setuptools.package-data]
-pysurvive = [
-  "*.so",
-  "*.so.*",
-  "*.dylib",
-  "*.dll",
-  "images/*",
-  "libsurvive/plugins/*",
-]
 
 # package data
 # [tool.setuptools.package-data]

@@ -12,8 +12,8 @@ from typing import Sequence
 import xensesdk.ezros as ezros
 from xensesdk.ezros.ip_tool import is_lan_connected, get_mac_address, get_net_infos
 from xensesdk import Sensor
-from xensegripper._version import __version__ as bundled_xensegripper_version
-from xensegripper.node.node_utils import init_logger, launch_subprocess
+from xgripper._version import __version__ as bundled_xgripper_version
+from xgripper.node.node_utils import init_logger, launch_subprocess
 
 
 def scan_xense_devices():
@@ -130,14 +130,14 @@ class MasterNode:
             return None
 
         xensesdk_ver = get_pkg_version("xensesdk")
-        xensegripper_ver = (
-            get_pkg_version("xensegripper", "xgripper")
-            or bundled_xensegripper_version
-        )
+        xgripper_ver = get_pkg_version("xgripper") or bundled_xgripper_version
         sensors, _, cams = scan_xense_devices()
 
         ret_dict = {
-            "xensegripper_ver": xensegripper_ver,
+            # Wire key keeps its historical spelling on purpose: xensesdk's
+            # ezros CLI reads result["xensegripper_ver"] and renaming it here
+            # would break that readout against any unupgraded SDK.
+            "xensegripper_ver": xgripper_ver,
             "xensesdk_ver": xensesdk_ver,
             "sensor_dict": sensors,
             "cams": [i for i in cams.values()]
@@ -160,7 +160,7 @@ class MasterNode:
         
     def launch_sensor(self, serial_number: str):
         self.logger.info(f"Launch sensor {serial_number}...")
-        cmd = ["xensegripper", "--serial_number", str(serial_number)]
+        cmd = ["xgripper", "--serial_number", str(serial_number)]
         if not self.check_sensor_online(serial_number):  # 避免重复启动
             process = launch_subprocess(cmd, read_stdout=True, logger=self.logger, log_prefix=f"[SENSOR] ")
             self.subprocesses[serial_number] = process
@@ -168,7 +168,7 @@ class MasterNode:
 
     def launch_gripper(self):
         self.logger.info(f"Launch gripper...")
-        cmd = ["xensegripper", "--gripper"]
+        cmd = ["xgripper", "--gripper"]
         if not self.check_gripper_online(): # 避免重复启动
             process = launch_subprocess(cmd, read_stdout=True, logger=self.logger, log_prefix=f"[GRIPPER] ")
             self.subprocesses[f"gripper_{self.mac_addr}"] = process
@@ -178,7 +178,7 @@ class MasterNode:
         self.logger.info(f"Launch camera {cam_id}...")
         serial_number = f"Cam-{self.mac_addr.lower()}-{cam_id}"
         cmd = [
-            "xensegripper", "--camera", serial_number, 
+            "xgripper", "--camera", serial_number, 
             "--frame_size", str(frame_size[0]), str(frame_size[1]), 
             "--frame_rate", str(frame_rate)
         ]
