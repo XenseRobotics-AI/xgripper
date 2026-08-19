@@ -23,7 +23,6 @@ from collections import deque
 
 from .serial_device import SerialDevice
 from .utils import deprecated
-from .controller import SafeCtlImpl
 
 
 class CircularBuffer:
@@ -513,6 +512,13 @@ class SafeCtl:
             serial_number = list(ret.keys())[1]
         else:
             print(f"Using provided serial number: {serial_number}")
+
+        # Imported here, not at module scope: SafeCtlImpl closes the jaws on
+        # tactile force/depth feedback and so pulls in xensesdk. Only SafeCtl
+        # (i.e. XenseTCPGripper) ever needs it, and importing it eagerly made
+        # xensesdk a hard requirement of XenseSerialGripper, which does pure
+        # serial jaw control and never touches a sensor.
+        from .controller import SafeCtlImpl
 
         self.gripper_client = gripper_client
         sensor = Sensor.create(serial_number, mac_addr=gripper_client._mac_addr)
