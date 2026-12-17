@@ -35,7 +35,7 @@ dependencies = [
   "opencv-python",
   "pyserial",
   "scipy",
-  "xensesdk>=2.1.2",
+  "xensesdk>=2.3.2",
   "draccus",
   "pygame",
   "rerun-sdk",
